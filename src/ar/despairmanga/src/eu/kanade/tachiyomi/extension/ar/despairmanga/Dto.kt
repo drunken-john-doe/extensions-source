@@ -28,14 +28,14 @@ class WorkDto(
     @SerialName("rating_count") private val ratingCount: Int?,
 ) {
     fun toSManga(): SManga {
-        val titles = listOfNotNull(titleAr, titleEn).filter { it.isNotBlank() }.distinct()
+        val titles = listOfNotNull(titleAr, titleEn).distinct()
         return SManga(
             // The newest works have no slug: the site takes their id in its place
             url = slug ?: id,
             title = titles.first(),
             altTitles = titles.drop(1),
             thumbnailUrl = coverUrl,
-            author = authorOrStudio?.takeIf { it.isNotBlank() },
+            author = authorOrStudio?.takeIf { it.isNotEmpty() },
             status = when (status) {
                 "مستمر" -> SManga.Status.ONGOING
                 "مكتمل" -> SManga.Status.COMPLETED
@@ -66,9 +66,9 @@ class ChapterDto(
         val number = chapterNumber.toString().removeSuffix(".0")
         return SChapter(
             url = "/series/$slug/main/ch/$number",
-            name = title?.takeIf { it.isNotBlank() } ?: "الفصل $number",
+            name = title ?: "الفصل $number",
             number = chapterNumber,
-            scanlators = listOfNotNull(team?.takeIf { it.isNotBlank() }),
+            scanlators = listOfNotNull(team?.takeIf { it.isNotEmpty() }),
             dateUpload = Instant.tryParse(createdAt),
             contentAccess = if (isFree == false) SChapter.ContentAccess.Locked else SChapter.ContentAccess.Open,
             stats = SChapter.Stats(views = viewsCount),
