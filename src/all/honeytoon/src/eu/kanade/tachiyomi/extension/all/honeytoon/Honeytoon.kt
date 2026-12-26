@@ -108,7 +108,7 @@ abstract class Honeytoon :
             SManga(
                 url = it.link,
                 title = Jsoup.parseBodyFragment(it.title).selectFirst("body")!!.ownText(),
-                thumbnailUrl = "https://pic.honeytoon.com/${it.image}",
+                thumbnailUrl = "https://pic.${baseUrl.toHttpUrl().host}/${it.image}",
             )
         }
 
