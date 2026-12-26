@@ -20,6 +20,8 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 @Source
 abstract class LesPoroiniens : KeiSource() {
 
+    private val apiUrl get() = "https://api.${baseUrl.toHttpUrl().host}"
+
     override suspend fun getPopularMangaList(page: Int) = getWorks(page) { addQueryParameter("sort", "popular") }
 
     override suspend fun getLatestMangaList(page: Int) = getWorks(page) { addQueryParameter("sort", "latest") }
@@ -30,7 +32,7 @@ abstract class LesPoroiniens : KeiSource() {
     }
 
     private suspend fun getWorks(page: Int, parameters: HttpUrl.Builder.() -> Unit): MangasPage {
-        val url = "$API_URL/works".toHttpUrl().newBuilder()
+        val url = "$apiUrl/works".toHttpUrl().newBuilder()
             .addQueryParameter("type", "manga")
             .addQueryParameter("page", page.toString())
             .addQueryParameter("limit", "24")
@@ -61,9 +63,9 @@ abstract class LesPoroiniens : KeiSource() {
         )
     }
 
-    private suspend fun getDetails(slug: String) = client.get("$API_URL/works/$slug", Fetch.XHR).parseAs<DetailsDto>().toSManga()
+    private suspend fun getDetails(slug: String) = client.get("$apiUrl/works/$slug", Fetch.XHR).parseAs<DetailsDto>().toSManga()
 
-    private suspend fun getChapters(slug: String) = client.get("$API_URL/works/$slug/chapters?order=desc", Fetch.XHR).parseAs<ChaptersDto>().toSChapters(slug)
+    private suspend fun getChapters(slug: String) = client.get("$apiUrl/works/$slug/chapters?order=desc", Fetch.XHR).parseAs<ChaptersDto>().toSChapters(slug)
 
     /** A series saved before the site's rewrite has no slug in its memo until its next update. */
     private suspend fun getSlug(manga: SManga): String {
@@ -78,7 +80,7 @@ abstract class LesPoroiniens : KeiSource() {
 
     override val supportsRelatedMangas = true
 
-    override suspend fun getRelatedMangaList(manga: SManga) = client.get("$API_URL/works/${getSlug(manga)}/similar?limit=6", Fetch.XHR)
+    override suspend fun getRelatedMangaList(manga: SManga) = client.get("$apiUrl/works/${getSlug(manga)}/similar?limit=6", Fetch.XHR)
         .parseAs<List<WorkDto>>()
         .map { it.toSManga() }
 
@@ -86,17 +88,13 @@ abstract class LesPoroiniens : KeiSource() {
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
         val id = chapter.memo.getStringOrNull(MEMO_ID) ?: error("Actualisez la liste des chapitres")
-        return client.get("$API_URL/chapters/$id", Fetch.XHR).parseAs<PagesDto>()
+        return client.get("$apiUrl/chapters/$id", Fetch.XHR).parseAs<PagesDto>()
             .pages.mapIndexed { i, url -> Page(i, imageUrl = url) }
     }
 
     override val supportsFilterFetching = true
 
-    override suspend fun fetchFilterData() = client.get("$API_URL/tags", Fetch.XHR).parseAs<JsonElement>()
+    override suspend fun fetchFilterData() = client.get("$apiUrl/tags", Fetch.XHR).parseAs<JsonElement>()
 
     override fun getFilterList(data: JsonElement?) = getFilters(data?.parseAs<List<TagDto>>())
-
-    companion object {
-        private const val API_URL = "https://api.lesporoiniens.org"
-    }
 }
