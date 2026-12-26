@@ -127,7 +127,7 @@ abstract class HeyToon : KeiSource() {
         val details = SManga(
             url = manga.url,
             title = document.selectFirst("#titleSubWrapper h1.titCon")!!.text(),
-            thumbnailUrl = document.selectFirst("meta[property=og:image]")?.attr("content"),
+            thumbnailUrl = document.selectFirst("meta[property=og:image]")?.absUrl("content"),
             status = when {
                 "Up" in badges -> SManga.Status.ONGOING
                 "Completed" in badges -> SManga.Status.COMPLETED
